@@ -71,3 +71,19 @@ ONLY="scan count,allow-list rows,knn" ./run-http-variants.sh
 ```
 
 `FilteredNeighborsProbe.java` loads the data over HTTP (`sqlscript`, 500 records per request) and times the queries.
+
+## Follow-up: cause and workaround (2026-11-19)
+
+Cause (ArcadeData/arcadedb#12537): since 26.11.1, a subquery evaluated in the projection of a `SELECT` without `FROM`
+is treated as running under an enclosing row and scans on one thread; the synthetic empty row of a `SELECT` without
+`FROM` triggers it. A subquery in a statement-level `LET` keeps the parallel scan. Workaround timed with the probe
+(`knn+filter LET`, `store query LET`; log `http-let-workaround.log`, kept local), store query p50 on `/api/v1/query`:
+
+| Filter passes | 26.10.2 inline | 26.10.2 `LET` | 26.11.1 inline | 26.11.1 `LET` |
+|---|---|---|---|---|
+| 1 % | 22.9 | 23.8 | 41.5 | 18.8 |
+| 10 % | 31.1 | 30.6 | 50.6 | 28.6 |
+| 50 % | 51.4 | 46.8 | 74.0 | 43.0 |
+
+The LangChain4j store uses the `LET` form since langchain4j/langchain4j-community#928; end-to-end results in
+`../2026-11-19-arcadedb-26.11.1-filtered-let/report.md`.

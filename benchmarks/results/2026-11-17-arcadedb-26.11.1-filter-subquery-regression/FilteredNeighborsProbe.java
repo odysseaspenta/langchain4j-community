@@ -13,6 +13,8 @@
 //   knn+filter param  the same, with the filter value bound as a parameter: meta_bucket < :p0
 //   store query    SELECT *, !record FROM (vector.neighbors(... filter subquery with :p0)), as the LangChain4j store sends
 //   knn+rid list   vector.neighbors(..., 100, { efSearch: 800, filter: :rids })          (allow-list passed as parameter)
+//   knn+filter LET     vector.neighbors(..., { efSearch: 800, filter: $f.@rid }) LET $f = (SELECT @rid ... :p0)
+//   store query LET    the store query with the allow-list in that LET (the workaround for ArcadeDB #12537)
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -59,6 +61,16 @@ public class FilteredNeighborsProbe {
             time("store query, param, " + b + " %", qs,
                     q -> "SELECT *, !record FROM (SELECT expand(`vector.neighbors`('Passage[embedding]', " + q + ", " + K
                             + ", { efSearch: " + EF + ", filter: (SELECT @rid FROM Passage WHERE meta_bucket < :p0).@rid })))",
+                    Map.of("p0", b), Math.min(K, expected));
+            time("knn+filter LET, " + b + " %", qs,
+                    q -> "SELECT doc_id FROM (SELECT expand(`vector.neighbors`('Passage[embedding]', " + q + ", " + K
+                            + ", { efSearch: " + EF + ", filter: $f.@rid })) LET $f = (SELECT @rid FROM Passage WHERE "
+                            + "meta_bucket < :p0))",
+                    Map.of("p0", b), Math.min(K, expected));
+            time("store query LET, " + b + " %", qs,
+                    q -> "SELECT *, !record FROM (SELECT expand(`vector.neighbors`('Passage[embedding]', " + q + ", " + K
+                            + ", { efSearch: " + EF + ", filter: $f.@rid })) LET $f = (SELECT @rid FROM Passage WHERE "
+                            + "meta_bucket < :p0))",
                     Map.of("p0", b), Math.min(K, expected));
             List<String> rids = rids("SELECT @rid FROM Passage WHERE " + where);
             time("knn+filter rid list, " + b + " %", qs, q -> String.format(knn, q, ", filter: :rids"),

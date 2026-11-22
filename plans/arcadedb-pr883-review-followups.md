@@ -108,3 +108,15 @@ to the returned rows.
   Reported as ArcadeData/arcadedb#12537. The module stays on 26.10.2 until it is resolved.
 - Possible store-side workaround, not done: fetch the allow-list first and pass it as a parameter (fast on both
   versions; ~12 ms + 3.5 ms at 1 % vs 32 ms).
+
+## 26.11.1 adopted with a LET workaround (2026-11-19)
+
+- Cause of ArcadeData/arcadedb#12537 found on the ArcadeDB side: a subquery in the projection of a `SELECT` without
+  `FROM` scans on one thread since 26.11.1; a statement-level `LET` is not affected.
+- #928 updated (owner's go-ahead): commits `5d1dff5f` (allow-list selected in `LET $allowed`, passed as
+  `filter: $allowed.@rid`, in remote filtered dense and filtered hybrid search) and `065d3dbf` (ArcadeDB 26.11.1).
+  Full suite on 26.11.1: 529 tests, 0 failures, 4 skipped. #927 updated to list the upgrade as its second open item.
+- Filtered profile on 26.11.1 with `LET` (`results/2026-11-19-arcadedb-26.11.1-filtered-let`): remote filtered dense
+  1/10/50 % 25.8/34.8/47.2 ms (26.10.2: 27.2/36.5/48.7; 26.11.1 inline: 48.5/57.7/71.3), remote filtered hybrid
+  41.2/49.9/61.4 ms, embedded filtered hybrid 50.0/44.3/24.3 ms (26.10.2: 61.4/56.3/34.1); recall unchanged, no failed
+  or empty queries. The earlier "possible store-side workaround" (rid list as a parameter) is not needed.
