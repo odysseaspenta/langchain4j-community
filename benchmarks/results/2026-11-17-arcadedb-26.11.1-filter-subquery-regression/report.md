@@ -87,3 +87,23 @@ is treated as running under an enclosing row and scans on one thread; the synthe
 
 The LangChain4j store uses the `LET` form since langchain4j/langchain4j-community#928; end-to-end results in
 `../2026-11-19-arcadedb-26.11.1-filtered-let/report.md`.
+
+## Follow-up: fixed in 26.12.1 (2026-12-09)
+
+ArcadeData/arcadedb#12537 was fixed by ArcadeData/arcadedb#12566, released in 26.12.1. Same probe and setup as above,
+on `/api/v1/query` (`SERVERS="26.11.1 26.12.1" OPTS_LIST="-Dendpoint=query" ./run-http-variants.sh`; log kept local),
+p50 in ms:
+
+| Query | Filter passes | 26.11.1 inline | 26.11.1 `LET` | 26.12.1 inline | 26.12.1 `LET` |
+|---|---|---|---|---|---|
+| `vector.neighbors` + filter | 1 % | 33.7 | 14.3 | 14.1 | 13.8 |
+| | 10 % | 42.5 | 21.8 | 21.1 | 21.9 |
+| | 50 % | 58.1 | 35.0 | 33.6 | 33.8 |
+| store query | 1 % | 40.7 | 19.1 | 19.9 | 19.4 |
+| | 10 % | 49.5 | 26.6 | 27.2 | 27.0 |
+| | 50 % | 65.1 | 39.6 | 38.8 | 38.6 |
+
+On 26.12.1 the inline filter subquery runs as fast as the `LET` form again, about 20 ms faster per query than on
+26.11.1. The `LET` form the store uses since langchain4j/langchain4j-community#928 is equally fast on 26.12.1, so the
+store needs no change. Unfiltered `vector.neighbors` (7.3 vs 7.4 ms) and the standalone scan (10.7 vs 10.5 ms at 1 %)
+are unchanged. On `/api/v1/command` both versions time the same (store query `LET` at 1 %: 40.9 vs 41.6 ms).

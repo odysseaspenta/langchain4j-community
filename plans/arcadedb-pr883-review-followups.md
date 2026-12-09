@@ -120,3 +120,15 @@ to the returned rows.
   1/10/50 % 25.8/34.8/47.2 ms (26.10.2: 27.2/36.5/48.7; 26.11.1 inline: 48.5/57.7/71.3), remote filtered hybrid
   41.2/49.9/61.4 ms, embedded filtered hybrid 50.0/44.3/24.3 ms (26.10.2: 61.4/56.3/34.1); recall unchanged, no failed
   or empty queries. The earlier "possible store-side workaround" (rid list as a parameter) is not needed.
+
+## ArcadeDB 26.12.1 released with the fix (2026-12-09)
+
+- ArcadeData/arcadedb#12566 (fix for #12537) is in 26.12.1. Probe on `/api/v1/query` (appended to
+  `results/2026-11-17-arcadedb-26.11.1-filter-subquery-regression/report.md`): store query 1/10/50 % inline
+  19.9/27.2/38.8 ms, `LET` 19.4/27.0/38.6 ms (26.11.1: inline 40.7/49.5/65.1, `LET` 19.1/26.6/39.6). The store's
+  `LET` form costs nothing on 26.12.1; no store change needed.
+- Filtered profile on 26.12.1 with the #928 store (`results/2026-12-09-arcadedb-26.12.1-filtered-let`) vs 26.11.1
+  `LET`, p50 ms: remote filtered dense 1/10/50 % 28.2/36.2/47.7 (25.8/34.8/47.2), remote filtered hybrid
+  31.5/40.0/50.6 (41.2/49.9/61.4), embedded filtered hybrid 27.5/33.9/13.2 (50.0/44.3/24.3), embedded filtered dense
+  and unfiltered dense unchanged. Recall unchanged, no failed or empty queries. The hybrid gain comes from other
+  26.12.1 changes (not investigated); remote filtered dense is 0.5–2.4 ms slower.
