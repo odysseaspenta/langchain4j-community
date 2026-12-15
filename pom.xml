@@ -5,16 +5,16 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-parent</artifactId>
-        <version>1.21.0-beta31-SNAPSHOT</version>
-        <relativePath></relativePath>
+        <version>1.26.0-beta36-SNAPSHOT</version>
+        <relativePath/>
     </parent>
 
     <artifactId>langchain4j-community</artifactId>
     <packaging>pom</packaging>
 
     <name>LangChain4j :: Community</name>
-    <description>Parent POM for langchain4j-community submodules</description>
-    <url>https://github.com/langchain4j/langchain4j-community</url>
+    <description>${project.name}</description>
+    <url>https://github.com/langchain4j/langchain4j-community/tree/main</url>
 
     <licenses>
         <license>
@@ -29,6 +29,7 @@
 
         <module>langchain4j-community-core</module>
         <module>langchain4j-community-prompt-repetition</module>
+        <module>langchain4j-community-outputgate</module>
 
         <!-- LangChain4j Community Bill of Materials POM -->
         <module>langchain4j-community-bom</module>
@@ -81,6 +82,11 @@
         <module>web-search-engines/langchain4j-community-web-search-engine-brave</module>
         <module>web-search-engines/langchain4j-community-web-search-engine-serply</module>
         <module>web-search-engines/langchain4j-community-web-search-engine-firecrawl</module>
+        <module>web-search-engines/langchain4j-community-web-search-engine-serpapi</module>
+        <module>web-search-engines/langchain4j-community-web-search-engine-deepseek</module>
+        <module>web-search-engines/langchain4j-community-web-search-engine-sofya</module>
+        <module>web-search-engines/langchain4j-community-web-search-engine-keenable</module>
+        <module>web-search-engines/langchain4j-community-web-search-engine-olostep</module>
 
         <!-- Integration of document loaders -->
         <module>document-loaders/langchain4j-community-document-loader-confluence</module>
@@ -110,6 +116,8 @@
         <module>tools/langchain4j-community-tool-browser-use</module>
         <module>tools/langchain4j-community-tool-live-tennis</module>
         <module>tools/langchain4j-community-tool-salt</module>
+        <module>tools/langchain4j-community-tool-darkmoon</module>
+        <module>tools/langchain4j-community-tool-datacircle</module>
 
         <!-- Spring Boot Starters -->
         <module>spring-boot-starters</module>
@@ -120,16 +128,17 @@
     <scm>
         <connection>scm:git:git://github.com/langchain4j/langchain4j-community.git</connection>
         <developerConnection>scm:git:git@github.com:langchain4j/langchain4j-community.git</developerConnection>
-        <url>https://github.com/langchain4j/langchain4j-community</url>
+        <url>https://github.com/langchain4j/langchain4j-community/tree/main</url>
     </scm>
 
     <properties>
         <gib.disable>true</gib.disable>
-        <langchain4j.core.version>1.21.0-SNAPSHOT</langchain4j.core.version>
-        <langchain4j.version>1.21.0-SNAPSHOT</langchain4j.version>
-        <langchain4j.http-client-jdk.version>1.21.0-SNAPSHOT</langchain4j.http-client-jdk.version>
-        <langchain4j.reactive-streaming.version>1.21.0-beta31-SNAPSHOT</langchain4j.reactive-streaming.version>
-        <langchain4j.open-ai.version>1.21.0-SNAPSHOT</langchain4j.open-ai.version>
+        <langchain4j.core.version>1.26.0-SNAPSHOT</langchain4j.core.version>
+        <langchain4j.version>1.26.0-SNAPSHOT</langchain4j.version>
+        <langchain4j.http-client-jdk.version>1.26.0-SNAPSHOT</langchain4j.http-client-jdk.version>
+        <langchain4j.reactive-streaming.version>1.26.0-beta36-SNAPSHOT</langchain4j.reactive-streaming.version>
+        <langchain4j.open-ai.version>1.26.0-SNAPSHOT</langchain4j.open-ai.version>
+        <langchain4j.azure-open-ai.version>1.26.0-SNAPSHOT</langchain4j.azure-open-ai.version>
         <project.build.outputTimestamp>2026-04-30T10:00:00Z</project.build.outputTimestamp>
     </properties>
 
@@ -264,7 +273,7 @@
             <plugin>
                 <groupId>org.sonatype.central</groupId>
                 <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.10.0</version>
+                <version>0.12.0</version>
                 <extensions>true</extensions>
                 <configuration>
                     <publishingServerId>central</publishingServerId>
@@ -296,12 +305,12 @@
                         </goals>
                         <configuration>
                             <rules>
-                                <banDuplicatePomDependencyVersions></banDuplicatePomDependencyVersions>
-                                <dependencyConvergence></dependencyConvergence>
+                                <banDuplicatePomDependencyVersions/>
+                                <dependencyConvergence/>
                                 <requireMavenVersion>
                                     <version>3.8</version>
                                 </requireMavenVersion>
-                                <requireUpperBoundDeps></requireUpperBoundDeps>
+                                <requireUpperBoundDeps/>
                             </rules>
                         </configuration>
                     </execution>
@@ -312,7 +321,7 @@
             <extension>
                 <groupId>io.github.gitflow-incremental-builder</groupId>
                 <artifactId>gitflow-incremental-builder</artifactId>
-                <version>4.5.6</version>
+                <version>4.8.1</version>
             </extension>
         </extensions>
     </build>

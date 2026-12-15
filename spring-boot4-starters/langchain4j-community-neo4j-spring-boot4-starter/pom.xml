@@ -4,12 +4,13 @@
     <parent>
         <groupId>dev.langchain4j</groupId>
         <artifactId>langchain4j-community-spring-boot4-starters</artifactId>
-        <version>1.21.0-beta31-SNAPSHOT</version>
+        <version>1.26.0-beta36-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>langchain4j-community-neo4j-spring-boot4-starter</artifactId>
     <name>LangChain4j :: Community :: Spring Boot 4 starter :: Neo4j</name>
+    <description>Spring Boot 4 starter for the LangChain4j Community Neo4j integration: configures a Neo4j embedding store from application properties</description>
 
     <licenses>
         <license>
@@ -36,7 +37,7 @@
             <dependency>
                 <groupId>io.netty</groupId>
                 <artifactId>netty-bom</artifactId>
-                <version>4.2.18.Final</version>
+                <version>4.2.21.Final</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

@@ -58,13 +58,13 @@ public class DuckDBMetadataFilterMapper {
 
     private String mapEqual(IsEqualTo isEqualTo) {
         String key = formatKey(isEqualTo.key(), isEqualTo.comparisonValue().getClass());
-        return format("%s is not null and %s = %s", key, key, formatValue(isEqualTo.comparisonValue()));
+        return format("(%s is not null and %s = %s)", key, key, formatValue(isEqualTo.comparisonValue()));
     }
 
     private String mapNotEqual(IsNotEqualTo isNotEqualTo) {
         String key =
                 formatKey(isNotEqualTo.key(), isNotEqualTo.comparisonValue().getClass());
-        return format("%s is null or %s != %s", key, key, formatValue(isNotEqualTo.comparisonValue()));
+        return format("(%s is null or %s != %s)", key, key, formatValue(isNotEqualTo.comparisonValue()));
     }
 
     private String mapGreaterThan(IsGreaterThan isGreaterThan) {
@@ -105,15 +105,15 @@ public class DuckDBMetadataFilterMapper {
 
     private String mapNotIn(IsNotIn isNotIn) {
         String key = formatKeyAsString(isNotIn.key());
-        return format("%s is null or %s not in %s", key, key, formatValuesAsString(isNotIn.comparisonValues()));
+        return format("(%s is null or %s not in %s)", key, key, formatValuesAsString(isNotIn.comparisonValues()));
     }
 
     private String mapAnd(And and) {
-        return format("%s and %s", map(and.left()), map(and.right()));
+        return format("(%s and %s)", map(and.left()), map(and.right()));
     }
 
     private String mapNot(Not not) {
-        return format("not(%s)", map(not.expression()));
+        return format("(not(%s))", map(not.expression()));
     }
 
     private String mapOr(Or or) {
@@ -121,22 +121,30 @@ public class DuckDBMetadataFilterMapper {
     }
 
     String formatKey(String key, Class<?> valueType) {
-        return format("(metadata->>'%s')::%s", key, SQL_TYPE_MAP.get(valueType));
+        return format("(metadata->>%s)::%s", literal(key), SQL_TYPE_MAP.get(valueType));
     }
 
     String formatKeyAsString(String key) {
-        return format("(metadata->>'%s')", key);
+        return format("(metadata->>%s)", literal(key));
     }
 
     String formatValue(Object value) {
         if (value instanceof String || value instanceof UUID) {
-            return "'" + value + "'";
+            return literal(value.toString());
         } else {
             return value.toString();
         }
     }
 
     String formatValuesAsString(Collection<?> values) {
-        return "(" + values.stream().map(v -> format("'%s'", v)).collect(Collectors.joining(",")) + ")";
+        return "(" + values.stream().map(v -> literal(v.toString())).collect(Collectors.joining(",")) + ")";
+    }
+
+    /**
+     * Wraps the given text in single quotes, doubling every single quote it contains, so that a metadata key or value
+     * is always read back as data and never as part of the SQL statement.
+     */
+    private static String literal(String value) {
+        return "'" + value.replace("'", "''") + "'";
     }
 }
